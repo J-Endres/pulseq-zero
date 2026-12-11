@@ -1,0 +1,27 @@
+# pypulseq master aab399b (2026-12-07), incl. #443 'Fix quadratic runtime of add_block()'
+# run via PYTHONPATH=<pypulseq>/src, right before the 1.5.0.post1 run below
+sequence backend     blocks    build    write    total  file
+gre3d    pypulseq     92256    6.57s    0.68s    7.25s  
+gre3d    pypulseq +ct   92256    7.03s    6.58s   13.60s  
+gre3d    pz-legacy    92256    1.22s   13.72s   14.94s  same as pypulseq
+gre3d    pz-python    92256    1.16s    0.29s    1.45s  identical to pz-legacy
+mprage   pypulseq     74304   11.89s    0.56s   12.45s  
+mprage   pypulseq +ct   74304   11.33s    5.29s   16.62s  
+mprage   pz-legacy    74304    1.42s   25.53s   26.95s  differs from pypulseq
+mprage   pz-python    74304    1.55s    0.41s    1.96s  identical to pz-legacy
+tse      pypulseq     23800    3.65s    0.17s    3.82s  
+tse      pypulseq +ct   23800    3.61s    2.59s    6.20s  
+tse      pz-legacy    23800    0.31s    7.67s    7.98s  same as pypulseq
+tse      pz-python    23800    0.35s    0.11s    0.46s  identical to pz-legacy
+
+# pypulseq 1.5.0.post1 (installed release), same session
+sequence backend     blocks    build    write    total  file
+gre3d    pypulseq     92256    6.17s    0.66s    6.83s  
+gre3d    pypulseq +ct   92256    5.98s    4.31s   10.28s  
+gre3d    pz-legacy    92256    1.38s   15.85s   17.23s  same as pypulseq
+mprage   pypulseq     74304   10.78s    0.42s   11.20s  
+mprage   pypulseq +ct   74304   11.59s    4.24s   15.83s  
+mprage   pz-legacy    74304    1.61s   25.32s   26.93s  differs from pypulseq
+tse      pypulseq     23800    2.98s    0.17s    3.15s  
+tse      pypulseq +ct   23800    2.81s    1.72s    4.53s  
+tse      pz-legacy    23800    0.32s    6.41s    6.73s  same as pypulseq
