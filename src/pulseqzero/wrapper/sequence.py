@@ -7,7 +7,7 @@ import numpy as np
 
 from typing import Optional
 from types import SimpleNamespace
-from .. import calc_duration, Opts, seq_convert, seq_convert_cached, __version__
+from .. import FREUDENSPRUNG_PTX, calc_duration, Opts, seq_convert, seq_convert_cached, seq_write, __version__
 from ..events import Event, SoftDelay, TrapGrad, ExtTrapGrad, ArbitraryGrad
 
 
@@ -205,8 +205,31 @@ class Sequence:
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         return self.to_pypulseq().waveforms_and_times(*args, **kwargs)
 
-    def write(self, *args, **kwargs) -> str | None:
-        return self.to_pypulseq().write(*args, **kwargs)
+    def write(
+        self,
+        name,
+        create_signature: bool = True,
+        remove_duplicates: bool = True,
+        check_timing: bool = False,
+        v141_compat: bool = False,
+        legacy: bool = False,
+    ) -> str | None:
+        """Write the sequence to a Pulseq 1.5 ``.seq`` file.
+
+        Uses pulseq-zero's own exporter (``pulseqzero.seq_write``), which
+        writes the same file as PyPulseq without building a PyPulseq sequence
+        first. Unlike ``pypulseq.Sequence.write``, ``check_timing`` defaults to
+        False: it needs the PyPulseq sequence. With ``check_timing``,
+        ``v141_compat``, ``remove_duplicates=False`` or ``legacy``, the
+        sequence is converted to PyPulseq and written by it, as before.
+        """
+        # RF shims of the pTx fork are not handled by the exporter
+        if legacy or check_timing or v141_compat or not remove_duplicates or FREUDENSPRUNG_PTX:
+            return self.to_pypulseq().write(
+                name, create_signature=create_signature, remove_duplicates=remove_duplicates,
+                check_timing=check_timing, v141_compat=v141_compat,
+            )
+        return seq_write.write(self, name, create_signature=create_signature)
 
     # =========================================================================
     # PULSEQ-ZERO ADAPTER TO LIB CONVERSIONS
